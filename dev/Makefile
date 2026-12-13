@@ -19,7 +19,7 @@ else
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help build test coverage run clean up down restart rebuild logs ps health lgtm grafana dashboards hooks
+.PHONY: help build test coverage run clean up dev down restart rebuild logs ps health lgtm grafana dashboards hooks
 
 help:
 	$(info Uso: make [alvo])
@@ -33,6 +33,7 @@ help:
 	$(info )
 	$(info Docker (dev/docker-compose.yaml))
 	$(info - up         build da imagem e sobe o container (debug na porta 5005))
+	$(info - dev        igual ao up e ja acompanha so o log da app (Ctrl+C sai do log, container segue))
 	$(info - down       derruba o container)
 	$(info - restart    derruba e sobe de novo, sem rebuild)
 	$(info - rebuild    rebuild da imagem do zero, sem cache, e sobe)
@@ -66,6 +67,11 @@ clean:
 
 up:
 	$(COMPOSE) up -d --build
+
+# Build + sobe tudo e acompanha só o log da aplicação. Ctrl+C sai da
+# visualização do log; os containers continuam rodando.
+dev: up
+	$(COMPOSE) logs -f algafood-api
 
 down:
 	$(COMPOSE) down
