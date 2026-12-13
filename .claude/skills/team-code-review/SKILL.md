@@ -55,7 +55,9 @@ Se o diff estiver vazio, diga isso e pare — não invente achados.
    nenhuma query JPQL/SQL ou acesso a dados em use case/service que
    deveria delegar para um repository; nenhuma dependência apontando para
    fora (domínio importando Spring/JPA, `application` importando
-   `infrastructure`/`web`).
+   `infra`). Todo adapter (API REST, persistência, clients, listeners) fica
+   no pacote único `infra`
+   (por tipo de adapter), nunca em `<feature>.infrastructure`/`<feature>.web`.
 4. **Nomenclatura & legibilidade** — conforme `team_conventions.md`.
 5. **Cobertura de testes** — aponte qualquer função pública nova, endpoint
    de controller ou use case/service sem teste correspondente

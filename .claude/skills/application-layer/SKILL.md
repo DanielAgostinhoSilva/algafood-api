@@ -71,7 +71,7 @@ pare e sinalize a dependência faltante.
 Escreva a classe/data class em `src/main/kotlin/.../<feature>/application/...`
 aplicando `application-conventions.md`: um método público de entrada,
 orquestração via portas do domínio, nenhuma anotação/import de
-`infrastructure` ou `web`.
+`infra`.
 
 ## Passo 3 — Garantir o teste do arquivo
 

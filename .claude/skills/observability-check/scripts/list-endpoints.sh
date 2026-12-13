@@ -4,8 +4,10 @@
 # Saída (TSV): MÉTODO<TAB>caminho<TAB>feature<TAB>arquivo:linha
 #   caminho  = @RequestMapping da classe + caminho do método, SEM context-path
 #              (é o mesmo formato do rótulo `uri` da métrica http.server.requests)
-#   feature  = segmento do pacote antes de ".web"
-#              (br.com.algawork.algafood.<feature>.web)
+#   feature  = nome do controller sem o sufixo "Controller", em minúsculas
+#              (infra.api.controller.CozinhaController -> cozinha). Em código
+#              legado com pacote por feature, o segmento antes de ".web"
+#              (br.com.algawork.algafood.<feature>.web) continua aceito.
 # Caminho vindo de constante (ex.: @GetMapping(PATH)) sai como "?" — o
 # caminho real precisa ser conferido à mão.
 # Uso: bash list-endpoints.sh [raiz-do-projeto]   (padrão: .)
@@ -43,7 +45,10 @@ while IFS= read -r -d '' file; do
   grep -qE '@RestController\b' "$file" || continue
 
   pkg="$(grep -m1 -E '^package ' "$file" | awk '{print $2}' | tr -d ';\r')"
-  if [[ "$pkg" == *.web* ]]; then feature="${pkg%%.web*}"; feature="${feature##*.}"; else feature="${pkg##*.}"; fi
+  cls="$(basename "$file" .kt)"
+  if [[ "$pkg" == *.web* ]]; then feature="${pkg%%.web*}"; feature="${feature##*.}"
+  elif [[ "$cls" == *Controller ]]; then feature="$(printf '%s' "${cls%Controller}" | tr '[:upper:]' '[:lower:]')"
+  else feature="${pkg##*.}"; fi
 
   base=""
   in_class=0

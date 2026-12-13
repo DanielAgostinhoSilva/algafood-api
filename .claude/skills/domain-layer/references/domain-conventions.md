@@ -2,7 +2,7 @@
 
 ## Regra de dependência
 
-`domain` não importa nada de `application`, `infrastructure` nem `web`. Sem
+`domain` não importa nada de `application` nem de `infra`. Sem
 Spring (`@Service`, `@Repository`, `@Component`), sem JPA (`@Entity`,
 `@Id`, ...), sem Jackson. Só Kotlin puro (+ stdlib e `java.*`). Não há
 Lombok: o próprio Kotlin cobre construtor, propriedades e `data class`.

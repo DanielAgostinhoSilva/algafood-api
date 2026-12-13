@@ -144,11 +144,21 @@ algafood-api/
     │   ├── kotlin/br/com/algawork/algafood/
     │   │   ├── Application.kt
     │   │   ├── shared/config/    # configuração compartilhada (observabilidade)
-    │   │   └── <feature>/        # uma pasta por feature (ex.: cozinha)
-    │   │       ├── domain/
-    │   │       ├── application/
-    │   │       ├── infrastructure/
-    │   │       └── web/
+    │   │   ├── <feature>/        # núcleo, uma pasta por feature (ex.: cozinha)
+    │   │   │   ├── domain/          # regras de negócio + portas
+    │   │   │   └── application/     # casos de uso
+    │   │   └── infra/            # todos os adapters, por tipo
+    │   │       ├── api/             # API REST (entrada)
+    │   │       │   ├── controller/
+    │   │       │   ├── model/           # DTOs de request/response
+    │   │       │   ├── mapper/          # DTO <-> command/result
+    │   │       │   └── exceptionhandler/ # @RestControllerAdvice + Problem
+    │   │       ├── listener/        # consumidores de mensageria (entrada)
+    │   │       ├── persistence/     # banco (saída)
+    │   │       │   ├── model/           # entidades JPA (CozinhaJpaEntity...)
+    │   │       │   ├── repository/      # Spring Data + adapters das portas
+    │   │       │   └── mapper/          # domínio <-> JPA
+    │   │       └── client/          # APIs de serviços externos (saída)
     │   └── resources/
     │       ├── application.yaml
     │       ├── logback-spring.xml
@@ -162,18 +172,46 @@ algafood-api/
 
 ## Arquitetura
 
-O código é organizado **por feature** (`cozinha`, `cidade`, `restaurante`...) e,
-dentro de cada feature, **por camada** da Clean Architecture:
+O projeto segue **Clean Architecture + DDD** na visão **Ports and Adapters**
+(arquitetura hexagonal):
+
+- O **núcleo** — domínio e aplicação — fica **por feature** (`cozinha`,
+  `cidade`, `restaurante`...).
+- **Todo adapter**, de entrada ou de saída, fica num **pacote único,
+  `infra`**, organizado pelo tipo de adapter (`api`, `persistence`,
+  `client`, `listener`...) e, dentro dele, pelo tipo de classe.
 
 | Camada | Pacote | Responsabilidade | Pode depender de |
 |---|---|---|---|
-| Domínio | `<feature>.domain` | Entidades, Value Objects, regras de negócio, interfaces de repositório (portas) | Nada (só Kotlin e `java.*`) |
-| Aplicação | `<feature>.application` | Casos de uso: orquestram o domínio, sem regra de negócio própria | `domain` |
-| Infraestrutura | `<feature>.infrastructure` | Adapters: JPA, mappers, clients externos | `domain`, `application`, frameworks |
-| Web | `<feature>.web` | Controllers REST, DTOs, tratamento de erros | `application` |
+| Domínio | `<feature>.domain` | Entidades, Value Objects, regras de negócio, portas (ex.: `CozinhaRepository`) | Nada (só Kotlin e `java.*`) |
+| Aplicação | `<feature>.application` | Casos de uso e application services: orquestram o domínio, sem regra de negócio própria | `domain` |
+| Infraestrutura | `infra.<adapter>` | Adapters de entrada (API REST, listeners) e de saída (JPA, clients externos) | `domain`, `application`, frameworks |
 
-> O pacote da camada de apresentação se chama `web` e não `interface`, porque
-> `interface` é palavra reservada em Kotlin.
+**Adapters de entrada × de saída.** Os dois ficam em `infra`, mas com papéis
+diferentes:
+
+- **Entrada** (`infra.api`, `infra.listener`): algo de fora aciona a
+  aplicação. O adapter só converte a entrada e chama um caso de uso — nunca
+  tem regra de negócio.
+- **Saída** (`infra.persistence`, `infra.client`): a aplicação aciona algo
+  de fora, por meio de uma **porta** (interface) que o próprio núcleo
+  declarou. O adapter implementa essa porta.
+
+**As portas ficam no núcleo, não em `infra`.** É o núcleo que define do que
+precisa (`CozinhaRepository`); a `infra` só fornece a implementação. É isso
+que mantém o domínio sem depender de framework.
+
+**Por que um `infra` único, em vez de um por feature:** repetir
+`cozinha/infrastructure/persistence/...` em toda feature duplica a mesma
+árvore técnica. Agrupando por tecnologia, tudo que é HTTP ou JPA fica num
+lugar só, e a feature de cada classe aparece no nome (`CozinhaController`,
+`CozinhaJpaEntity`, `JpaCozinhaRepository`). Os subpacotes de `infra.api`
+(`controller`, `model`, `exceptionhandler`) são os mesmos que o curso usa no
+pacote `api`.
+
+> Na literatura, a camada de apresentação se chama "interface", mas
+> `interface` é palavra reservada em Kotlin e não pode ser nome de pacote —
+> por isso ela é `infra.api`.
 
 Pontos importantes:
 

@@ -37,7 +37,8 @@ provisória divergente.
 
 Leia `references/infrastructure-conventions.md` antes de escrever qualquer
 coisa. Se a skill estiver sendo chamada por `implement-feature`, use o
-pacote de destino (`<feature>.infrastructure`) e a interface exata (porta)
+pacote de destino (`infra.<tipo de adapter>.<tipo de classe>`, ex.:
+`infra.persistence.model` — não existe `<feature>.infrastructure`) e a interface exata (porta)
 já declarada nas camadas anteriores que este adapter precisa implementar.
 
 ## Passo 1 — Identificar o bloco de construção certo
@@ -52,8 +53,10 @@ não deve ser resolvido aqui.
 
 ## Passo 2 — Escrever o arquivo de produção
 
-Escreva a classe em `src/main/kotlin/.../<feature>/infrastructure/...`
-aplicando `infrastructure-conventions.md`: implementa a interface do
+Escreva a classe em `src/main/kotlin/br/com/algawork/algafood/infra/<adapter>/...`
+(pacote conforme a tabela da seção "Pacote" de
+`infrastructure-conventions.md`), com o nome prefixado pelo agregado
+(`CozinhaJpaEntity`, `JpaCozinhaRepository`), aplicando `infrastructure-conventions.md`: implementa a interface do
 domínio/aplicação exatamente como declarada, queries sempre parametrizadas,
 sem lógica de negócio.
 

@@ -3,9 +3,9 @@
 ## Regra de dependência
 
 `application` depende só de `domain` (Entities, Value Objects, interfaces
-de Repository/porta). Nunca importa nada de `infrastructure` (Spring Data,
-`EntityManager`, clients HTTP concretos) nem de `web` (`@RestController`,
-DTOs de request/response). Se um use case precisa de algo externo além de
+de Repository/porta). Nunca importa nada de `infra` — nem os adapters de
+saída (Spring Data, `EntityManager`, clients HTTP concretos) nem os de
+entrada (`@RestController`, DTOs de request/response em `infra.api`). Se um use case precisa de algo externo além de
 repository (ex.: enviar e-mail, chamar um serviço de pagamento), declare a
 porta (interface) aqui mesmo — quem implementa é `infrastructure`.
 

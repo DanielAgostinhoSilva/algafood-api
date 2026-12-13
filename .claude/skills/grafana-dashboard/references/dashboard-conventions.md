@@ -71,7 +71,12 @@ Endpoint novo de uma feature que já tem dashboard → ajuste a constante
 - Metadados estruturados filtráveis com `| campo=~"..."`: `severity_text`
   (INFO/WARN/ERROR), `code_namespace` (classe que logou — use
   `code_namespace=~"br.com.algawork.algafood.<feature>.*"` para logs da
-  feature), `code_function`, `trace_id`/`span_id` (quando logado dentro de
+  feature — isso pega domain/application; os adapters (controller,
+  persistência...) ficam em `br.com.algawork.algafood.infra.*` e se
+  distinguem pelo nome da classe, então para incluí-los use uma
+  alternância no mesmo regex:
+  `code_namespace=~"br.com.algawork.algafood.(<feature>[.].*|infra[.].*[.]<Feature>.*)"`,
+  ex.: `(cozinha[.].*|infra[.].*[.](Jpa)?Cozinha.*)`), `code_function`, `trace_id`/`span_id` (quando logado dentro de
   uma requisição).
 
 ### Traces (Tempo, TraceQL)

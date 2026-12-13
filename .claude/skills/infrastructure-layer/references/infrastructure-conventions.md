@@ -60,33 +60,54 @@ detalhe técnico de persistência/integração.
   (ex.: `RestClient` configurado para um serviço externo), com funções
   `@Bean` dentro de uma `class` anotada.
 
-## Driving vs driven (quando NÃO é infrastructure)
+## Driving vs driven
 
-`infrastructure` é só para adapters **driven** — a aplicação chama pra
-fora via uma porta que ela mesma declarou. Um artefato que é *acionado de
-fora* para disparar um use case (listener de mensageria, `Job`/`Step` de
-Spring Batch, endpoint CLI) é **driving**, mesmo papel do Controller — não
-entra aqui, é pacote irmão de `web`. Ver a seção "Driving vs driven" de
-`references/clean-architecture-ddd.md` da skill `implement-feature` para o
-teste completo e a tabela de exemplos (inclui o caso de Spring Batch, onde
-`Job`/`Step` é driving mas `ItemReader`/`ItemWriter` do mesmo Job é
-driven).
+Todo adapter do projeto fica em `infra`, mas **esta skill cobre só os
+adapters de saída (driven)** — a aplicação chama pra fora via uma porta
+que ela mesma declarou (repository, client externo, publisher). Os
+adapters de entrada (driving) também ficam em `infra`, com outro papel:
+- a API REST (`infra.api`) é da skill `interface-layer`;
+- listener de mensageria (`infra.listener`) e `Job`/`Step` de Spring
+  Batch (`infra.batch`) só convertem a entrada e chamam um use case. Ainda
+  não têm convenção própria: trate como item de decisão e pergunte ao
+  usuário.
 
-## Config compartilhada vs config da feature
+Ver a seção "Driving vs driven" de `references/clean-architecture-ddd.md`
+da skill `implement-feature`.
 
-Uma configuração técnica (`@Configuration`/`@Bean`) usada por mais de uma
-feature — `S3Client`, `DataSource` custom, `RestClient` genérico — não
-entra aqui: vai em `shared.config` (ver
-`references/clean-architecture-ddd.md`). Só fica no `infrastructure` da
-feature uma config que só ela usa (ex.: nome de bucket específico desta
-feature), ainda que reaproveite um bean definido em `shared.config`.
-Credencial (chave/senha) nunca é hardcoded na config — vem de variável de
-ambiente/secrets manager via `application.yaml`.
+## Config compartilhada vs config de um adapter
+
+Uma configuração técnica (`@Configuration`/`@Bean`) usada pela aplicação
+toda — `S3Client`, `DataSource` custom, `RestClient` genérico — vai em
+`shared.config` (ver `references/clean-architecture-ddd.md`). Uma config
+específica de um adapter (ex.: o `RestClient` de um único serviço externo)
+fica no subpacote de `infra` daquele adapter (ex.: `infra.client`), ainda que
+reaproveite um bean definido em `shared.config`. Credencial (chave/senha)
+nunca é hardcoded na config — vem de variável de ambiente/secrets manager
+via `application.yaml`.
 
 ## Pacote
 
-`br.com.<empresa>.<produto>.<feature>.infrastructure` (neste projeto:
-`br.com.algawork.algafood.<feature>.infrastructure`), em `src/main/kotlin`.
+A infraestrutura **não** fica dentro da feature (não existe
+`<feature>.infrastructure`). Existe um único pacote `infra` para o projeto,
+organizado pelo tipo de adapter e, dentro dele, pelo tipo de classe:
+
+| Artefato | Pacote |
+|---|---|
+| Entidade JPA (`CozinhaJpaEntity`) | `br.com.algawork.algafood.infra.persistence.model` |
+| Interface Spring Data (`CozinhaSpringDataRepository`) e adapter que implementa a porta do domínio (`JpaCozinhaRepository`) | `br.com.algawork.algafood.infra.persistence.repository` |
+| Mapper domínio ↔ JPA (`CozinhaMapper`) | `br.com.algawork.algafood.infra.persistence.mapper` |
+| Client de serviço externo e sua config | `br.com.algawork.algafood.infra.client` |
+| Producer de mensageria | `br.com.algawork.algafood.infra.messaging` |
+
+(A API REST — controllers, DTOs, exception handler — fica em `infra.api` e é
+responsabilidade da skill `interface-layer`.)
+
+A feature a que cada classe pertence fica clara pelo **nome** da classe
+(sempre prefixado pelo agregado: `Cozinha...`, `Cidade...`). Um tipo de
+adapter novo vira um subpacote novo de `infra` (ex.: `infra.storage`).
+Fontes em `src/main/kotlin`; o teste fica no mesmo pacote em
+`src/test/kotlin`.
 
 ## O que testar
 

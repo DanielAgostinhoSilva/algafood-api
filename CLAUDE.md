@@ -44,8 +44,17 @@ Preciso de **apoio didático**, não só de código pronto.
 - **Entidades JPA:** propriedades `val`, montadas pelo mapper a partir do
   domínio; atualização = nova instância + `merge`. Detalhes em
   `.claude/skills/infrastructure-layer/references/infrastructure-conventions.md`.
-- **Arquitetura:** Clean Architecture + DDD, organizada por feature
-  (`br.com.algawork.algafood.<feature>.{domain,application,infrastructure,web}`).
+- **Arquitetura:** Clean Architecture + DDD, na visão Ports and Adapters.
+  Só o **núcleo fica por feature**: `<feature>.domain` (regras de negócio +
+  portas) e `<feature>.application` (casos de uso e application services).
+  **Todo adapter, de entrada ou de saída, fica no pacote único `infra`**, por
+  tipo de adapter e depois por tipo de classe:
+  `infra.api.{controller,model,mapper,exceptionhandler}` (API REST),
+  `infra.persistence.{model,repository,mapper}`, `infra.client` (APIs
+  externas), `infra.listener`... Não existe `<feature>.infrastructure` nem
+  `<feature>.web`. A feature de cada classe de `infra` aparece no nome
+  (`CozinhaController`, `CozinhaJpaEntity`). As portas (interfaces) ficam no
+  núcleo, nunca em `infra`.
   As skills em `.claude/skills/` documentam as convenções de cada camada.
 - **Observabilidade de banco:** spans JDBC via `datasource-micrometer` (+ módulo
   `-opentelemetry`), **só o span da query** (sem conexão/result set) e **nunca

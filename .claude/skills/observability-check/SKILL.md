@@ -46,7 +46,7 @@ bash ${CLAUDE_SKILL_DIR}/scripts/list-endpoints.sh .
 
 Se quem chamou informou a feature/os endpoints alterados (ex.:
 `implement-feature`, `interface-layer`), foque neles; senão, use os
-controllers alterados (`git status`/`git diff --name-only` em `*/web/*.kt`)
+controllers alterados (`git status`/`git diff --name-only` em `*/infra/api/controller/*.kt`)
 ou, sem alteração pendente, todos. Endpoint com caminho `?` (constante):
 leia o arquivo e resolva o caminho à mão.
 

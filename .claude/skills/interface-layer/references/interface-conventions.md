@@ -10,21 +10,34 @@ que o controller deveria pular a camada de aplicação.
 
 ## Pacote
 
-`br.com.<empresa>.<produto>.<feature>.web` (neste projeto:
-`br.com.algawork.algafood.<feature>.web`) — **nunca** `interface` como
-segmento de pacote: `interface` é palavra-chave reservada em Kotlin (e em
-Java); só compilaria escapada com crases (`` `interface` ``), o que é
-inaceitável como convenção. O nome da camada na literatura DDD/Clean
-Architecture é "interface", mas o pacote real é `web` (ou
-`presentation`), igual à convenção de `references/clean-architecture-ddd.md`
-da skill `implement-feature`.
+A API REST é um **adapter de entrada** e, como todo adapter neste projeto,
+fica em `infra` — no subpacote `infra.api`, organizado pelo tipo de classe
+(mesma ideia de `infra.persistence`):
 
-`web` cobre só o adapter **driving** de HTTP (`@RestController`,
-`@RestControllerAdvice`). Um adapter driving de outra tecnologia (listener
-de mensageria, `Job`/`Step` de Spring Batch, CLI) segue o mesmo princípio
-— "algo de fora aciona a aplicação" — mas não é responsabilidade desta
-skill nem do pacote `web`; ver a seção "Driving vs driven" de
-`references/clean-architecture-ddd.md`.
+| Artefato | Pacote |
+|---|---|
+| `@RestController` (`CozinhaController`) | `br.com.algawork.algafood.infra.api.controller` |
+| DTOs de request/response (`CozinhaRequest`, `CozinhaResponse`) | `br.com.algawork.algafood.infra.api.model` |
+| Mapper DTO ↔ Command/Result (`CozinhaApiMapper`) | `br.com.algawork.algafood.infra.api.mapper` |
+| `@RestControllerAdvice` e o modelo `Problem` | `br.com.algawork.algafood.infra.api.exceptionhandler` |
+
+Não existe `<feature>.web`: a feature de cada classe aparece no **nome**
+(sempre prefixado pelo agregado: `Cozinha...`). Os nomes `controller`,
+`model` e `exceptionhandler` são os mesmos que o curso ESR usa no pacote
+`api`. Os mappers da API levam o sufixo `ApiMapper` para não colidir com
+os de `infra.persistence.mapper`.
+
+**Nunca** use `interface` como segmento de pacote: é palavra-chave
+reservada em Kotlin (e em Java) e só compilaria escapada com crases. O nome
+da camada na literatura DDD/Clean Architecture é "interface", mas o pacote
+real é `infra.api`.
+
+Esta skill cobre só o adapter de entrada **HTTP**. Um adapter de entrada de
+outra tecnologia (listener de mensageria, `Job`/`Step` de Spring Batch)
+segue o mesmo princípio — "algo de fora aciona a aplicação", só converte a
+entrada e chama um use case — e fica no seu próprio subpacote de `infra`
+(`infra.listener`, `infra.batch`); ver a seção "Driving vs driven" de
+`references/clean-architecture-ddd.md` da skill `implement-feature`.
 
 ## Blocos de construção
 
@@ -57,15 +70,14 @@ ou de aplicação — usa o modelo `Problem` deste projeto (inspirado em RFC
 7807, com campos adicionais), nunca um `Map`/DTO de erro ad-hoc e nunca o
 `org.springframework.http.ProblemDetail` puro do Spring.
 
-`Problem` **não pertence a nenhuma feature** — é usado por todos os
-`@RestControllerAdvice` do projeto, então vive em
-`br.com.<empresa>.<produto>.shared.web.Problem` (não em `<feature>.web`).
-Se `shared.web.Problem` ainda não existir quando esta skill for chamada,
-crie-o lá antes do exception handler que vai usá-lo; não duplique o modelo
-dentro do pacote da feature.
+`Problem` **não pertence a nenhuma feature** — é usado por todo o
+tratamento de erro da API, então vive junto do `@RestControllerAdvice` em
+`br.com.algawork.algafood.infra.api.exceptionhandler.Problem`. Se ele ainda
+não existir quando esta skill for chamada, crie-o lá antes do exception
+handler que vai usá-lo; nunca duplique o modelo por feature.
 
 ```kotlin
-package br.com.algawork.algafood.shared.web
+package br.com.algawork.algafood.infra.api.exceptionhandler
 
 import com.fasterxml.jackson.annotation.JsonInclude
 import java.time.OffsetDateTime

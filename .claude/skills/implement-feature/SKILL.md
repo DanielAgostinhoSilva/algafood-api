@@ -60,7 +60,8 @@ Monte a lista de arquivos a criar/alterar, agrupados por camada, seguindo
 os "Blocos de construção por camada" de
 `references/clean-architecture-ddd.md`. Para cada arquivo, registre: camada,
 caminho de pacote esperado (`<feature>.domain`, `<feature>.application`,
-`<feature>.infrastructure`, `<feature>.web`) e uma frase do que ele faz.
+`infra.<adapter>...` — ex.: `infra.persistence.model`, `infra.api.controller`) e
+uma frase do que ele faz.
 
 Crie uma task (`TaskCreate`) por arquivo do plano, uma por uma, para
 acompanhar o progresso arquivo a arquivo pedido pelo usuário. Mostre o plano

@@ -13,9 +13,10 @@ description: >
   desse endpoint", "adiciona o exception handler pra essa exception de
   domínio virar 409", "expõe esse caso de uso como API". Aplica
   `references/interface-conventions.md` (controller sem regra de negócio,
-  sem acesso a dados, pacote `web` — não `interface`, palavra reservada em
-  Kotlin; toda resposta de erro é um `Problem` compartilhado
-  (`shared.web.Problem`), nunca um `Map`/DTO de erro ad-hoc por feature) e
+  sem acesso a dados, pacote `infra.api` — nunca `interface`, palavra
+  reservada em Kotlin; toda resposta de erro é um `Problem` compartilhado
+  (`infra.api.exceptionhandler.Problem`), nunca um `Map`/DTO de erro
+  ad-hoc por feature) e
   garante o teste do arquivo
   criado, delegando a geração do teste para `gen-tests`. NÃO use para
   implementar uma feature inteira do domínio até a API (use
@@ -41,7 +42,8 @@ diretamente.
 
 Leia `references/interface-conventions.md` antes de escrever qualquer
 coisa. Se a skill estiver sendo chamada por `implement-feature`, use o
-pacote de destino (`<feature>.web` — nunca `interface`) e a assinatura
+pacote de destino (`infra.api.controller`, `infra.api.model`,
+`infra.api.mapper` ou `infra.api.exceptionhandler` — nunca `interface`) e a assinatura
 exata do Use Case/Command/Result já criados na camada de aplicação.
 
 ## Passo 1 — Identificar o bloco de construção certo
@@ -55,11 +57,13 @@ pertence a outra camada.
 
 ## Passo 2 — Escrever o arquivo de produção
 
-Escreva a classe/data class em `src/main/kotlin/.../<feature>/web/...` aplicando
+Escreva a classe/data class em `src/main/kotlin/br/com/algawork/algafood/infra/api/...`
+(subpacote conforme a tabela "Pacote" de `interface-conventions.md`, nome
+prefixado pelo agregado) aplicando
 `interface-conventions.md`: parse/validação de entrada, chamada a um único
 Use Case, mapeamento do Result para o DTO de resposta, sem lógica de
 negócio. Se o arquivo for um exception handler, a resposta de erro usa o
-modelo `Problem` compartilhado (criando-o em `shared.web` se ainda não
+modelo `Problem` compartilhado (criando-o em `infra.api.exceptionhandler` se ainda não
 existir) — ver a seção "Formato de erro" de `interface-conventions.md`.
 
 ## Passo 3 — Garantir o teste do arquivo

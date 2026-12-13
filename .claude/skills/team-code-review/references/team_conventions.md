@@ -12,7 +12,7 @@ leve — só é carregado quando uma revisão está de fato em andamento.
 - **Use cases / services** (`application`) orquestram; a regra de negócio
   vive no domínio. Dependem de portas (interfaces de repository), nunca de
   `EntityManager`/`JdbcTemplate` diretamente.
-- **Repositories** (adapters em `infrastructure`, Spring Data JPA) são a
+- **Repositories** (adapters em `infra.persistence`, Spring Data JPA) são a
   única camada que conversa com o banco. Toda query é parametrizada —
   nunca concatenação nem string template (`"... where id = $id"`).
 - Preocupações transversais (autenticação, logging, validação) ficam em
