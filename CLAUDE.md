@@ -1,0 +1,57 @@
+# algafood-api
+
+> Arquivo mantido pelo Claude: é o contexto que toda sessão nova carrega.
+> Quando uma decisão nova for tomada ou o curso avançar, o Claude atualiza
+> este arquivo — eu não preciso editá-lo.
+
+## Contexto: projeto de aprendizado
+
+Estou **aprendendo Kotlin**. Este projeto é o curso **Especialista REST (ESR) da
+AlgaWorks**, que originalmente é feito em Java, refeito por mim em **Kotlin** para
+aprender a linguagem num projeto que aborda bem REST. Também estou aprendendo na
+prática JPA/Hibernate, Flyway e Clean Architecture + DDD.
+
+Preciso de **apoio didático**, não só de código pronto.
+
+## Como me ajudar
+
+- **Responda sempre em português brasileiro.** Termos técnicos e código podem
+  ficar como estão.
+- **Explique o "porquê"**, de forma breve e direta, sempre que aparecer:
+  - algo próprio do Kotlin (`val`/`var`, null safety, `data class`,
+    `value class`, extension functions, `object`/`companion object`,
+    scope functions, plugins `allOpen`/`plugin.jpa`/`plugin.spring` etc.);
+  - uma decisão que diverge do que o curso faz em Java (e qual seria o
+    equivalente em Java, quando ajudar a comparar);
+  - um erro que eu causei: mostre a causa no log/código e o raciocínio para
+    chegar nela, não só a correção.
+- **Siga a ordem do curso.** Quando o curso começa simples e evolui depois
+  (ex.: cidade com `nome_estado` em texto antes de virar a tabela `estado`),
+  recomende o caminho do curso e avise o que vai mudar mais à frente.
+- **Quando houver mais de uma opção boa**, apresente as alternativas com os
+  prós e contras e uma recomendação, e deixe a decisão comigo.
+- **Não esconda complexidade:** se algo funciona "por mágica" (reflexão do
+  Hibernate, proxies do Spring, auto-configuração), explique em poucas linhas
+  o que acontece por baixo.
+
+## Decisões do projeto (não óbvias pelo código)
+
+- **Banco:** MySQL (avaliei PostgreSQL e mantive MySQL para acompanhar o curso).
+  Schema gerenciado só pelo **Flyway**; Hibernate com `ddl-auto: validate`.
+  Migration já comitada nunca é editada — ajuste vira uma nova versão.
+- **Ids:** UUID v7 (ordenado pelo tempo) **gerado pela entidade de domínio**,
+  gravado em `binary(16)`, sem `auto_increment`.
+- **Entidades JPA:** propriedades `val`, montadas pelo mapper a partir do
+  domínio; atualização = nova instância + `merge`. Detalhes em
+  `.claude/skills/infrastructure-layer/references/infrastructure-conventions.md`.
+- **Arquitetura:** Clean Architecture + DDD, organizada por feature
+  (`br.com.algawork.algafood.<feature>.{domain,application,infrastructure,web}`).
+  As skills em `.claude/skills/` documentam as convenções de cada camada.
+- **Testes:** cobertura de 100% de linha/instrução (90% branch), verificada por
+  `make coverage`. Testes de contexto usam o perfil `test` (H2 em modo MySQL).
+
+## Ambiente de desenvolvimento
+
+Atalhos em `dev/Makefile` (`make help`). Os principais: `make dev` (build, sobe
+os containers e acompanha o log da app), `make up`, `make down`, `make test`,
+`make coverage`.
