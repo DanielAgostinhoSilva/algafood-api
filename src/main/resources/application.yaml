@@ -33,6 +33,11 @@ management:
     export:
       otlp:
         enabled: ${OTEL_EXPORT_ENABLED:false}
+  metrics:
+    distribution:
+      # Publica os buckets do histograma de latência HTTP (necessário para p95/p99).
+      percentiles-histogram:
+        http.server.requests: true
   otlp:
     metrics:
       export:

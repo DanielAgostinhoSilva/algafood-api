@@ -31,3 +31,8 @@ services:
       - "3000:3000" # Grafana
       - "4317:4317" # OTLP gRPC (para rodar a app fora do Docker apontando para cá)
       - "4318:4318" # OTLP HTTP
+    volumes:
+      # Dashboards versionados (pasta "Algafood" no Grafana): edite os JSONs em
+      # dev/grafana/dashboards e rode `make dashboards` para recarregar.
+      - ./grafana/provisioning/dashboards/algafood.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/algafood.yaml:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards/algafood:ro

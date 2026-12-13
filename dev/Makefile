@@ -19,7 +19,7 @@ else
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help build test coverage run clean up down restart rebuild logs ps health lgtm grafana hooks
+.PHONY: help build test coverage run clean up down restart rebuild logs ps health lgtm grafana dashboards hooks
 
 help:
 	$(info Uso: make [alvo])
@@ -43,6 +43,7 @@ help:
 	$(info Observabilidade (OpenTelemetry))
 	$(info - lgtm       sobe so o LGTM (para rodar a app pela IDE exportando para ele))
 	$(info - grafana    abre o Grafana em http://localhost:3000)
+	$(info - dashboards recarrega os dashboards de dev/grafana/dashboards)
 	$(info )
 	$(info Outros)
 	$(info - hooks      ativa os git hooks de .githooks)
@@ -91,6 +92,9 @@ lgtm:
 
 grafana:
 	$(OPEN) http://localhost:3000
+
+dashboards:
+	curl -s -u admin:admin -X POST http://localhost:3000/api/admin/provisioning/dashboards/reload
 
 hooks:
 	cd .. && $(BASH) .githooks/install.sh

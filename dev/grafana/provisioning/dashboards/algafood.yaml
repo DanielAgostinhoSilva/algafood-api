@@ -1,0 +1,19 @@
+# Provisiona os dashboards de dev/grafana/dashboards na pasta "Algafood" do Grafana.
+# Montado em /otel-lgtm/grafana/conf/provisioning/dashboards/ pelo docker-compose.
+#
+# Depois de editar/criar um JSON, rode `make dashboards` (recarrega via API do
+# Grafana). O recarregamento automático por intervalo não funciona com volume do
+# Docker Desktop no Windows.
+apiVersion: 1
+
+providers:
+  - name: algafood
+    folder: Algafood
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 10
+    # Permite ajustar pela UI; para persistir, exporte o JSON e salve em dev/grafana/dashboards.
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards/algafood
+      foldersFromFilesStructure: false
