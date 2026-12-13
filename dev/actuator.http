@@ -1,0 +1,17 @@
+### Lista os endpoints disponíveis
+GET {{baseUrl}}
+
+### Health
+GET {{baseUrl}}/health
+
+### Info
+GET {{baseUrl}}/info
+
+### Metrics - lista as métricas disponíveis
+GET {{baseUrl}}/metrics
+
+### Metrics - uso de memória da JVM
+GET {{baseUrl}}/metrics/jvm.memory.used
+
+### Metrics - requisições HTTP
+GET {{baseUrl}}/metrics/http.server.requests

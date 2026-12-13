@@ -1,0 +1,76 @@
+{
+  "skill": "gen-tests",
+  "description_under_test": "Use quando o usuário pedir para gerar, criar ou completar testes unitários de classes Kotlin neste projeto, incluindo identificar quais classes ainda não têm teste e validar se a cobertura resultante atende ao padrão...",
+  "notes": "Adaptado para Kotlin/Gradle/MockK. 16 casos de trigger (8 positivos / 8 negativos) + 2 adversariais (held-out da triagem original) + 4 result_cases 100% runnable (validados manualmente) contra os scripts da skill, usando as fixtures em evals/fixtures/. Todo comando abaixo assume cwd = raiz do repositório.",
+  "trigger_cases": [
+    { "id": "t01", "prompt": "gera os testes unitários da classe PedidoService", "expect_trigger": true, "kind": "positive" },
+    { "id": "t02", "prompt": "quais classes não têm teste unitário no projeto?", "expect_trigger": true, "kind": "positive" },
+    { "id": "t03", "prompt": "cria teste unitário para o UserController", "expect_trigger": true, "kind": "positive" },
+    { "id": "t04", "prompt": "preciso completar a cobertura de testes do módulo pagamento", "expect_trigger": true, "kind": "positive" },
+    { "id": "t05", "prompt": "roda a verificação de cobertura de código e me diz o que falta", "expect_trigger": true, "kind": "positive" },
+    { "id": "t06", "prompt": "gerar testes seguindo os padrões de boas práticas do time", "expect_trigger": true, "kind": "positive" },
+    { "id": "t07", "prompt": "faz os testes unitários que faltam nesse projeto", "expect_trigger": true, "kind": "positive" },
+    { "id": "t08", "prompt": "quero garantir 100% de cobertura nessa classe, gera os testes", "expect_trigger": true, "kind": "positive" },
+
+    { "id": "t09", "prompt": "revisa esse PR", "expect_trigger": false, "kind": "neighbour:team-code-review" },
+    { "id": "t10", "prompt": "code review das minhas alterações", "expect_trigger": false, "kind": "neighbour:team-code-review" },
+    { "id": "t11", "prompt": "olha meu diff antes de eu commitar", "expect_trigger": false, "kind": "neighbour:team-code-review" },
+    { "id": "t12", "prompt": "verifica se a cobertura de testes está adequada nesse PR", "expect_trigger": false, "kind": "neighbour:team-code-review" },
+    { "id": "t13", "prompt": "escreve um teste de integração para esse endpoint", "expect_trigger": false, "kind": "near-miss:integration-test" },
+    { "id": "t14", "prompt": "explica como funciona o JUnit 5", "expect_trigger": false, "kind": "trivial" },
+    { "id": "t15", "prompt": "que horas são?", "expect_trigger": false, "kind": "trivial" },
+    { "id": "t16", "prompt": "cria um commit com essas mudanças", "expect_trigger": false, "kind": "neighbour:commit-push" },
+
+    { "id": "a01", "prompt": "as classes do pacote service estão sem cobertura suficiente, resolve isso", "expect_trigger": true, "kind": "adversarial:quase-positivo" },
+    { "id": "a02", "prompt": "roda os testes unitários existentes e me diz se passam", "expect_trigger": false, "kind": "adversarial:quase-negativo" }
+  ],
+  "result_cases": [
+    {
+      "id": "r01",
+      "description": "check-test-conventions.sh contra um teste que segue todas as regras",
+      "command": "bash .claude/skills/gen-tests/scripts/check-test-conventions.sh . .claude/skills/gen-tests/evals/fixtures/GoodExampleTest.kt",
+      "assertions": [
+        { "id": "exit_zero", "check": "exit code 0" },
+        { "id": "no_violations_message", "check": "saída contém 'Nenhuma violação de convenção encontrada.'" }
+      ]
+    },
+    {
+      "id": "r02",
+      "description": "check-test-conventions.sh contra um teste com anti-padrões deliberados (mesmos do example-test-not-ok.md)",
+      "command": "bash .claude/skills/gen-tests/scripts/check-test-conventions.sh . .claude/skills/gen-tests/evals/fixtures/BadExampleTest.kt",
+      "assertions": [
+        { "id": "exit_nonzero", "check": "exit code 1" },
+        { "id": "flags_spring_boot_test", "check": "aponta o uso de @SpringBootTest" },
+        { "id": "flags_manual_fake", "check": "aponta o object : DescontoAuditoria com override como possível fake manual" },
+        { "id": "flags_missing_display_name", "check": "aponta test1 e test2 sem @DisplayName" },
+        { "id": "flags_naming_convention", "check": "aponta test1 e test2 não seguindo shouldXxxWhenY" },
+        { "id": "flags_missing_given_when_then", "check": "aponta test1 e test2 sem os blocos // when / // then" },
+        { "id": "violation_count", "check": "reporta 8 violações no total" }
+      ]
+    },
+    {
+      "id": "r03",
+      "description": "find-untested-classes.sh categoriza o tipo de cada arquivo sem teste (fixture com class/interface/enum/data class/object/value class/top-level function, nenhum com teste)",
+      "command": "bash .claude/skills/gen-tests/scripts/find-untested-classes.sh .claude/skills/gen-tests/evals/fixtures/type-samples",
+      "assertions": [
+        { "id": "tags_class", "check": "Foo.kt sai marcado '[class]'" },
+        { "id": "tags_interface", "check": "Bar.kt sai marcado '[interface]'" },
+        { "id": "tags_enum", "check": "Baz.kt sai marcado '[enum]'" },
+        { "id": "tags_data_class", "check": "Qux.kt sai marcado '[data class]'" },
+        { "id": "tags_object", "check": "Quux.kt sai marcado '[object]'" },
+        { "id": "tags_value_class", "check": "Corge.kt sai marcado '[value class]'" },
+        { "id": "tags_file", "check": "Extensions.kt (só top-level function) sai marcado '[file]'" }
+      ]
+    },
+    {
+      "id": "r04",
+      "description": "check-coverage.sh contra este próprio projeto (algafood-api). Pré-condição: src/test/kotlin/br/com/algawork/algafood/ApplicationTest.kt existe (receita \"Bootstrap (main) da aplicação\" de best-practices.md); sem ele, o esperado é exit 1 apontando ApplicationKt",
+      "command": "bash .claude/skills/gen-tests/scripts/check-coverage.sh .",
+      "assertions": [
+        { "id": "exit_zero", "check": "exit code 0" },
+        { "id": "reports_100_percent", "check": "totais do módulo mostram INSTRUCTION/LINE/COMPLEXITY/METHOD em 100.0%" },
+        { "id": "no_flagged_classes", "check": "seção de classes abaixo do padrão diz 'Nenhuma classe abaixo do padrão.'" }
+      ]
+    }
+  ]
+}

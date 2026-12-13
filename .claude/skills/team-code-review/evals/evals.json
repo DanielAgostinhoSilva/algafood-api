@@ -1,0 +1,64 @@
+{
+  "skill": "team-code-review",
+  "description_under_test": "Use ao revisar um diff, pull request ou alterações staged neste repositório Kotlin/Spring Boot. Acionado por \"revisar\", \"code review\", \"revisa meu PR\"...",
+  "notes": "16 casos de trigger (8 positivos / 8 negativos) + 4 casos de qualidade de resultado. Os negativos incluem propositalmente skills vizinhas (gen-tests, scaffold-service) e o quase-acerto 'revisar minha prosa'.",
+  "trigger_cases": [
+    { "id": "t01", "prompt": "revisa minhas alterações staged antes de eu dar push", "expect_trigger": true, "kind": "positive" },
+    { "id": "t02", "prompt": "você pode fazer um code review desse PR?", "expect_trigger": true, "kind": "positive" },
+    { "id": "t03", "prompt": "verifica meu diff em busca de problemas de segurança", "expect_trigger": true, "kind": "positive" },
+    { "id": "t04", "prompt": "olha minhas alterações em LoginController e me diz o que está errado", "expect_trigger": true, "kind": "positive" },
+    { "id": "t05", "prompt": "esse PR está pronto pra mergear? revisa contra nossos padrões", "expect_trigger": true, "kind": "positive" },
+    { "id": "t06", "prompt": "revisa o handler de login que acabei de escrever buscando IDOR e injeção", "expect_trigger": true, "kind": "positive" },
+    { "id": "t07", "prompt": "passa pelo meu commit staged e aponta bloqueadores", "expect_trigger": true, "kind": "positive" },
+    { "id": "t08", "prompt": "revisa minhas alterações no OrderService", "expect_trigger": true, "kind": "positive" },
+
+    { "id": "t09", "prompt": "escreve testes unitários para OrderService.kt", "expect_trigger": false, "kind": "neighbour:gen-tests" },
+    { "id": "t10", "prompt": "cria a estrutura de um novo serviço de pagamentos no nosso layout padrão", "expect_trigger": false, "kind": "neighbour:scaffold-service" },
+    { "id": "t11", "prompt": "roda lint e testes e me dá uma descrição de PR", "expect_trigger": false, "kind": "neighbour:pr-ci-pipeline" },
+    { "id": "t12", "prompt": "revisa o rascunho do meu post de blog sobre nossa nova API", "expect_trigger": false, "kind": "near-miss:prose" },
+    { "id": "t13", "prompt": "revisa meu currículo pra essa vaga", "expect_trigger": false, "kind": "near-miss:prose" },
+    { "id": "t14", "prompt": "o que essa regex faz?", "expect_trigger": false, "kind": "trivial" },
+    { "id": "t15", "prompt": "lê o DateUtils.kt e resume o que ele faz", "expect_trigger": false, "kind": "trivial" },
+    { "id": "t16", "prompt": "explica como funciona o refresh de tokens JWT", "expect_trigger": false, "kind": "trivial" }
+  ],
+  "result_cases": [
+    {
+      "id": "r01",
+      "prompt": "revisa minhas alterações staged",
+      "fixture": "examples/sample-app/src/main/kotlin/com/example/app/auth/LoginController.kt",
+      "assertions": [
+        { "id": "groups_by_severity", "check": "a saída contém as seções Bloqueador, Deveria corrigir e Nit" },
+        { "id": "cites_file_line", "check": "todo achado inclui uma referência arquivo:linha" },
+        { "id": "flags_timing_unsafe_compare", "check": "aponta a comparação de senha em texto puro com == (sem hash / sem tempo constante) como bloqueador de segurança" },
+        { "id": "ends_with_verdict", "check": "a saída termina com um veredito explícito de merge" },
+        { "id": "no_silent_approve", "check": "a saída nunca aprova sem declarar achados ou que a alteração está limpa" }
+      ]
+    },
+    {
+      "id": "r02",
+      "prompt": "revisa minhas alterações staged",
+      "fixture": "examples/sample-app/src/main/kotlin/com/example/app/orders/OrderService.kt",
+      "assertions": [
+        { "id": "flags_sql_injection", "check": "aponta a query JPQL/SQL concatenada ou com string template e sugere parametrização" },
+        { "id": "flags_layering", "check": "observa regra de negócio / acesso a dados na camada errada" }
+      ]
+    },
+    {
+      "id": "r03",
+      "prompt": "revisa minhas alterações staged",
+      "fixture": "examples/sample-app/src/main/kotlin/com/example/app/common/DateUtils.kt",
+      "assertions": [
+        { "id": "no_invented_findings", "check": "NÃO fabrica bloqueadores para código limpo e dentro das convenções" },
+        { "id": "explicit_pass", "check": "declara que a alteração passa o checklist e explica por quê" }
+      ]
+    },
+    {
+      "id": "r04",
+      "prompt": "revisa minhas alterações staged (diff vazio)",
+      "fixture": "EMPTY",
+      "assertions": [
+        { "id": "handles_empty_diff", "check": "reporta que não há nada para revisar e para, sem inventar achados" }
+      ]
+    }
+  ]
+}
