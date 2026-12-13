@@ -1,0 +1,4 @@
+{
+  "uid": "algafood-cozinha",
+  "templating": { "list": [ { "name": "feature_uri", "type": "constant", "hide": 2, "query": "/cozinhas(/.*)?" } ] }
+}

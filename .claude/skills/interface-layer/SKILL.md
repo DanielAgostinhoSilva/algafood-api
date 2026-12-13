@@ -69,8 +69,20 @@ mockando o Use Case com MockK (controller via MockMvc standalone, sem
 `@WebMvcTest`), para que o teste siga os padrões do time. Não escreva o teste
 manualmente fora desse fluxo.
 
-## Passo 4 — Reportar
+## Passo 4 — Garantir a observabilidade do endpoint
+
+Se o arquivo criado/alterado é um Controller (endpoint novo ou rota
+alterada) **e esta skill foi chamada diretamente** (não por
+`implement-feature`), invoque a skill `observability-check` informando a
+feature e os endpoints tocados. Dentro de `implement-feature` não invoque
+aqui — ela roda a verificação uma vez, no fim da feature, com todos os
+endpoints. DTOs, mappers e exception handlers não disparam este passo
+sozinhos (o handler muda status HTTP: mencione no relatório para a
+verificação da feature considerar).
+
+## Passo 5 — Reportar
 
 Devolva: o caminho do arquivo criado, o Use Case que ele chama, o resultado
-do teste (via `gen-tests`), e qualquer dependência de um Use Case ainda não
+do teste (via `gen-tests`), o resultado da `observability-check` (quando
+rodou no Passo 4), e qualquer dependência de um Use Case ainda não
 existente que ficou assumida como contrato.

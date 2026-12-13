@@ -1,0 +1,46 @@
+{
+  "skill": "observability-check",
+  "description_under_test": "Use sempre que um endpoint REST for criado ou alterado, ou uma feature for concluída neste projeto Kotlin/Spring Boot, para verificar se ela está observável...",
+  "notes": "Triagem via skill-triage: treino 10/10 (v1), held-out 6/6 incluindo os 2 adversariais (a01, a02). result_cases rodam contra evals/fixtures/sample-project; todo comando assume cwd = raiz do repositório.",
+  "trigger_cases": [
+    { "id": "t01", "prompt": "essa feature de cozinhas está monitorada?", "expect_trigger": true, "kind": "positive" },
+    { "id": "t02", "prompt": "verifica a instrumentação do endpoint de pedidos", "expect_trigger": true, "kind": "positive" },
+    { "id": "t03", "prompt": "tem dashboard pra feature de restaurantes?", "expect_trigger": true, "kind": "positive" },
+    { "id": "t04", "prompt": "garante que o novo endpoint aparece no Grafana", "expect_trigger": true, "kind": "positive" },
+    { "id": "t05", "prompt": "checa a observabilidade antes de fechar a feature", "expect_trigger": true, "kind": "positive" },
+    { "id": "t06", "prompt": "terminei o CRUD de formas de pagamento, confere se o monitoramento está ok", "expect_trigger": true, "kind": "positive" },
+    { "id": "t07", "prompt": "cria o endpoint REST de cancelar pedido", "expect_trigger": false, "kind": "neighbour:interface-layer" },
+    { "id": "t08", "prompt": "adiciona um painel de p99 no dashboard HTTP", "expect_trigger": false, "kind": "neighbour:grafana-dashboard" },
+    { "id": "t09", "prompt": "revisa meu PR", "expect_trigger": false, "kind": "neighbour:team-code-review" },
+    { "id": "t10", "prompt": "cria um dashboard HTML com o faturamento por restaurante", "expect_trigger": false, "kind": "neighbour:dataviz" },
+    { "id": "t11", "prompt": "o que é OpenTelemetry?", "expect_trigger": false, "kind": "trivial" },
+    { "id": "t12", "prompt": "gera os testes do CozinhaController", "expect_trigger": false, "kind": "neighbour:gen-tests" },
+    { "id": "a01", "prompt": "adicionei um parâmetro no GET /restaurantes, o monitoramento continua ok?", "expect_trigger": true, "kind": "adversarial:quase-positivo" },
+    { "id": "a02", "prompt": "o dashboard de cozinhas não atualizou no Grafana, recarrega", "expect_trigger": false, "kind": "adversarial:quase-negativo (é grafana-dashboard)" }
+  ],
+  "result_cases": [
+    {
+      "id": "r01",
+      "description": "list-endpoints.sh extrai método, caminho (classe + método), feature e local; caminho via constante sai como '?'",
+      "command": "bash .claude/skills/observability-check/scripts/list-endpoints.sh .claude/skills/observability-check/evals/fixtures/sample-project",
+      "assertions": [
+        { "id": "cozinha_4", "check": "4 endpoints da feature cozinha: GET /cozinhas, GET /cozinhas/{id}, POST /cozinhas, DELETE /cozinhas/{id}" },
+        { "id": "restaurante_path_array", "check": "GET /restaurantes e PUT /restaurantes/{id}/ativo (RequestMapping com path = [...])" },
+        { "id": "constant_path", "check": "o @GetMapping(PATH_RELATORIO) sai com caminho '?'" }
+      ]
+    },
+    {
+      "id": "r02",
+      "description": "check-dashboard-coverage.sh aponta endpoints sem dashboard, .http ausente e dashboard órfão",
+      "command": "bash .claude/skills/observability-check/scripts/check-dashboard-coverage.sh .claude/skills/observability-check/evals/fixtures/sample-project",
+      "assertions": [
+        { "id": "exit_one", "check": "exit code 1" },
+        { "id": "cozinha_ok", "check": "os 4 endpoints de cozinha saem OK → algafood-cozinha" },
+        { "id": "restaurante_falta", "check": "GET /restaurantes e PUT /restaurantes/{id}/ativo saem FALTA" },
+        { "id": "http_warning", "check": "AVISO de feature 'restaurante' sem dev/restaurante.http (cozinha tem, não avisa)" },
+        { "id": "orphan", "check": "AVISO de algafood-pagamento não cobrir nenhum endpoint" },
+        { "id": "conferir", "check": "CONFERIR para o caminho vindo de constante" }
+      ]
+    }
+  ]
+}

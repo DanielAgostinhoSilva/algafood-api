@@ -1,0 +1,4 @@
+{
+  "uid": "algafood-pagamento",
+  "templating": { "list": [ { "name": "feature_uri", "type": "constant", "hide": 2, "query": "/pagamentos(/.*)?" } ] }
+}

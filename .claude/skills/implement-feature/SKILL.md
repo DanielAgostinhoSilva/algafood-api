@@ -92,10 +92,23 @@ cada arquivo do plano:
    arquivo. Só avance para a próxima camada depois que todos os arquivos da
    camada atual estiverem concluídos.
 
-## Passo 4 — Relatório final
+## Passo 4 — Verificar a observabilidade da feature (obrigatório se houver endpoint)
+
+Com todas as camadas concluídas, se a feature criou ou alterou algum
+endpoint (`interface-layer`), invoque a skill `observability-check` uma
+única vez, passando o nome da feature e a lista de endpoints. Ela confere a
+instrumentação, cria o dashboard da feature (via `grafana-dashboard`) e o
+`dev/<feature>.http` se faltarem, e valida o dado chegando ao LGTM. Se ela
+apontar problema de instrumentação em código de produção, trate como item
+de decisão (Passo 3, item 4): devolva à sub-skill da camada responsável e
+só então rode a verificação de novo. Crie uma task para este passo no
+plano (Passo 2).
+
+## Passo 5 — Relatório final
 
 Resuma, por camada: os arquivos criados/alterados e seus testes
-correspondentes, as references aplicadas por cada sub-skill, e qualquer
-decisão que ficou pendente ou foi resolvida com o usuário no meio do
-caminho. Nunca encerre a skill em silêncio se alguma camada ficou
+correspondentes, as references aplicadas por cada sub-skill, o resultado
+da `observability-check` (tabela por endpoint e URL do dashboard), e
+qualquer decisão que ficou pendente ou foi resolvida com o usuário no meio
+do caminho. Nunca encerre a skill em silêncio se alguma camada ficou
 incompleta — diga explicitamente o que falta e por quê.
