@@ -1,4 +1,4 @@
-package br.com.algawork.algafood.cozinha.infrastructure
+package br.com.algawork.algafood.cozinha.infrastructure.persistence.model
 
 import jakarta.persistence.Column
 import jakarta.persistence.Entity

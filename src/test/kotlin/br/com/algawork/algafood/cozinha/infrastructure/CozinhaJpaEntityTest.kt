@@ -1,5 +1,6 @@
 package br.com.algawork.algafood.cozinha.infrastructure
 
+import br.com.algawork.algafood.cozinha.infrastructure.persistence.model.CozinhaJpaEntity
 import org.junit.jupiter.api.DisplayName
 import org.junit.jupiter.api.Test
 import java.util.UUID
