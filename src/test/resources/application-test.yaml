@@ -7,4 +7,4 @@ spring:
     password:
   jpa:
     hibernate:
-      ddl-auto: none # schema vem das migrations do Flyway, como no main
+      ddl-auto: validate # schema vem das migrations do Flyway, como no main
