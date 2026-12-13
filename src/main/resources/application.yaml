@@ -2,6 +2,32 @@ spring:
   application:
     name: algafood-api
 
+  # --- Banco de dados (MySQL) ---------------------------------------------------
+  # Defaults apontam para o MySQL do dev/docker-compose.yaml exposto no host
+  # (localhost:3306). Dentro do compose, a app recebe DB_HOST=mysql.
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:algafood}?createDatabaseIfNotExist=true&serverTimezone=UTC
+    username: ${DB_USERNAME:algafood}
+    password: ${DB_PASSWORD:algafood}
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:10}
+      minimum-idle: ${DB_POOL_MIN_IDLE:2}
+      connection-timeout: 10000 # ms (Hikari não aceita Duration)
+
+  jpa:
+    # O Hibernate não cria nem altera tabelas: o schema será gerenciado pelo Flyway.
+    # Depois que as migrations existirem, "validate" confere as entidades contra o banco.
+    hibernate:
+      ddl-auto: ${JPA_DDL_AUTO:none}
+    # Evita manter a sessão do Hibernate aberta durante a renderização da resposta.
+    open-in-view: false
+    show-sql: ${JPA_SHOW_SQL:false}
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+
 server:
   port: 8080
   servlet:

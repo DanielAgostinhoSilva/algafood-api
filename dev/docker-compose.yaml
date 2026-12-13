@@ -19,8 +19,40 @@ services:
       OTEL_EXPORT_ENABLED: "true"
       OTEL_EXPORTER_OTLP_ENDPOINT: http://lgtm:4318
       APP_ENVIRONMENT: dev
+      # Banco: dentro da rede do compose o MySQL responde pelo nome do serviço.
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: algafood
+      DB_USERNAME: algafood
+      DB_PASSWORD: algafood
     depends_on:
-      - lgtm
+      mysql:
+        condition: service_healthy # só sobe a app quando o MySQL aceitar conexões
+      lgtm:
+        condition: service_started
+
+  # MySQL da aplicação. Acesso pelo host (IntelliJ/DBeaver/app local): localhost:3306,
+  # usuário algafood/algafood (ou root/root). Os dados ficam no volume mysql-data;
+  # para zerar o banco: docker compose down -v.
+  mysql:
+    image: mysql:8.4
+    container_name: algafood-mysql
+    ports:
+      - "3306:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: algafood
+      MYSQL_USER: algafood
+      MYSQL_PASSWORD: algafood
+      TZ: UTC
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
 
   # Grafana + OTel Collector + Tempo (traces) + Prometheus (métricas) + Loki (logs)
   # num único container, já integrados. Grafana: http://localhost:3000 (sem login).
@@ -36,3 +68,6 @@ services:
       # dev/grafana/dashboards e rode `make dashboards` para recarregar.
       - ./grafana/provisioning/dashboards/algafood.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/algafood.yaml:ro
       - ./grafana/dashboards:/var/lib/grafana/dashboards/algafood:ro
+
+volumes:
+  mysql-data:
