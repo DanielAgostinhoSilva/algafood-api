@@ -47,6 +47,10 @@ Preciso de **apoio didático**, não só de código pronto.
 - **Arquitetura:** Clean Architecture + DDD, organizada por feature
   (`br.com.algawork.algafood.<feature>.{domain,application,infrastructure,web}`).
   As skills em `.claude/skills/` documentam as convenções de cada camada.
+- **Observabilidade de banco:** spans JDBC via `datasource-micrometer` (+ módulo
+  `-opentelemetry`), **só o span da query** (sem conexão/result set) e **nunca
+  com valores de parâmetros** — o SQL aparece com `?`, para não vazar dado
+  sensível no Tempo.
 - **Testes:** cobertura de 100% de linha/instrução (90% branch), verificada por
   `make coverage`. Testes de contexto usam o perfil `test` (H2 em modo MySQL).
 

@@ -27,6 +27,12 @@ dependencies {
     // Envia os logs do Logback via OTLP. Não é gerenciado pelo BOM do Boot: manter
     // a versão alinhada ao opentelemetry-bom do Boot (2.34.x <-> SDK 1.68).
     implementation("io.opentelemetry.instrumentation:opentelemetry-logback-appender-1.0:2.34.0-alpha")
+    // Spans das queries JDBC no trace (o Spring não instrumenta JDBC sozinho).
+    // Não é gerenciado pelo BOM do Boot: a 2.3.x é a linha compatível com o Boot 4.
+    implementation("net.ttddyy.observation:datasource-micrometer-spring-boot:2.3.1")
+    // Atributos no padrão OpenTelemetry (db.query.text etc.) e o sanitize, que
+    // troca literais do SQL por "?". É dependência opcional do starter acima.
+    implementation("net.ttddyy.observation:datasource-micrometer-opentelemetry:2.3.1")
     implementation("org.springframework.boot:spring-boot-starter-validation")
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-data-jpa")

@@ -95,6 +95,19 @@ management:
         otlp:
           endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318}/v1/logs
 
+# --- Spans das queries JDBC (datasource-micrometer) ------------------------------
+# Só um span por query (sem span de conexão nem de leitura do result set). O SQL
+# vai no span sem dados: parâmetros de prepared statement ficam como "?" e
+# literais escritos direto no SQL são trocados por "?" (sanitize).
+jdbc:
+  includes: query
+  datasource-proxy:
+    include-parameter-values: false
+  opentelemetry:
+    analysis:
+      sanitize:
+        enabled: true
+
 info:
   app:
     name: ${spring.application.name}
