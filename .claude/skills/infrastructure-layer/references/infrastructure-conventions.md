@@ -18,8 +18,21 @@ detalhe técnico de persistência/integração.
     `toString` gerados usam todas as propriedades (inclusive coleções
     lazy), causando `LazyInitializationException` e igualdade quebrada.
     Use `class` comum.
-  - Propriedades `var` (o Hibernate precisa atribuir), com Id anulável
-    quando gerado pelo banco (`var id: Long? = null`).
+  - Propriedades `val`: a entidade de persistência é montada pelo mapper a
+    partir do domínio (atualização = nova instância + `merge`), e o
+    Hibernate usa acesso por campo (anotações na propriedade), gravando os
+    campos por reflexão — não precisa de setter. `var` geraria setters que
+    nenhum código chama, deixando a cobertura abaixo de 100%. O id é
+    atribuído pelo domínio (UUID v7 em `binary(16)`, com
+    `@JdbcTypeCode(SqlTypes.BINARY)` para o H2 dos testes validar igual ao
+    MySQL), nunca gerado pelo banco. Anote a classe com
+    `@Suppress("JpaEntityWithValAttributes")` e um comentário explicando o
+    porquê — a IDE avisa que `val` não é imutável para o provedor JPA, o
+    que aqui é o comportamento esperado.
+  - O construtor sem argumentos gerado pelo `plugin.jpa` não é filtrado
+    pelo JaCoCo: cubra-o com um teste que o chama por reflexão
+    (`Entidade::class.java.getDeclaredConstructor().newInstance()`), o que
+    também garante que o Hibernate consegue instanciar a entidade.
   - Exige o plugin `kotlin("plugin.jpa")` (gera o construtor sem
     argumentos) e o `allOpen` para `@Entity`/`@Embeddable`/
     `@MappedSuperclass` (o Hibernate precisa de classes não `final` para
