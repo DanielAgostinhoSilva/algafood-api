@@ -15,3 +15,19 @@ services:
       # troque para suspend=y para depurar a inicialização (o app só sobe quando o IntelliJ conectar).
       JAVA_OPTS: >-
         -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
+      # OpenTelemetry: traces, métricas e logs via OTLP/HTTP para o LGTM.
+      OTEL_EXPORT_ENABLED: "true"
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://lgtm:4318
+      APP_ENVIRONMENT: dev
+    depends_on:
+      - lgtm
+
+  # Grafana + OTel Collector + Tempo (traces) + Prometheus (métricas) + Loki (logs)
+  # num único container, já integrados. Grafana: http://localhost:3000 (sem login).
+  lgtm:
+    image: grafana/otel-lgtm:0.43.0
+    container_name: algafood-lgtm
+    ports:
+      - "3000:3000" # Grafana
+      - "4317:4317" # OTLP gRPC (para rodar a app fora do Docker apontando para cá)
+      - "4318:4318" # OTLP HTTP

@@ -11,13 +11,15 @@ ifeq ($(OS),Windows_NT)
 	SHELL   := cmd.exe
 	GRADLEW := .\gradlew.bat
 	BASH    ?= "C:/Program Files/Git/bin/bash.exe"
+	OPEN    := start ""
 else
 	GRADLEW := ./gradlew
 	BASH    ?= bash
+	OPEN    := $(if $(filter Darwin,$(shell uname -s)),open,xdg-open)
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help build test coverage run clean up down restart rebuild logs ps health hooks
+.PHONY: help build test coverage run clean up down restart rebuild logs ps health lgtm grafana hooks
 
 help:
 	$(info Uso: make [alvo])
@@ -37,6 +39,10 @@ help:
 	$(info - logs       acompanha os logs do container)
 	$(info - ps         status dos containers)
 	$(info - health     consulta o health check do actuator)
+	$(info )
+	$(info Observabilidade (OpenTelemetry))
+	$(info - lgtm       sobe so o LGTM (para rodar a app pela IDE exportando para ele))
+	$(info - grafana    abre o Grafana em http://localhost:3000)
 	$(info )
 	$(info Outros)
 	$(info - hooks      ativa os git hooks de .githooks)
@@ -79,6 +85,12 @@ ps:
 
 health:
 	curl -s $(HEALTH_URL)
+
+lgtm:
+	$(COMPOSE) up -d lgtm
+
+grafana:
+	$(OPEN) http://localhost:3000
 
 hooks:
 	cd .. && $(BASH) .githooks/install.sh
