@@ -1,0 +1,10 @@
+.git
+.gradle
+.kotlin
+.idea
+.claude
+.githooks
+build
+out
+dev
+*.iml

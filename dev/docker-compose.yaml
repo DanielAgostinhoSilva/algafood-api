@@ -1,0 +1,17 @@
+name: algafood
+
+services:
+  algafood-api:
+    build:
+      context: ..
+      dockerfile: dev/Dockerfile
+    image: algafood-api:dev
+    container_name: algafood-api
+    ports:
+      - "8080:8080" # aplicação
+      - "5005:5005" # debug remoto (IntelliJ: Run > Edit Configurations > Remote JVM Debug, localhost:5005)
+    environment:
+      # JDWP: debug remoto da JVM. suspend=n sobe a aplicação sem esperar o debugger;
+      # troque para suspend=y para depurar a inicialização (o app só sobe quando o IntelliJ conectar).
+      JAVA_OPTS: >-
+        -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005
