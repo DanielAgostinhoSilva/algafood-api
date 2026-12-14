@@ -19,7 +19,7 @@ else
 endif
 
 .DEFAULT_GOAL := help
-.PHONY: help build test coverage run clean up dev down restart rebuild logs ps health lgtm grafana dashboards hooks
+.PHONY: help build test coverage test-db test-db-reset run clean up dev down restart rebuild logs ps health lgtm grafana dashboards hooks
 
 help:
 	$(info Uso: make [alvo])
@@ -28,6 +28,8 @@ help:
 	$(info - build      compila e roda os testes (gradle build))
 	$(info - test       roda os testes)
 	$(info - coverage   testes + verificacao de cobertura JaCoCo (padrao do time))
+	$(info - test-db    sobe so o MySQL de teste (porta 3307), para rodar testes pela IDE)
+	$(info - test-db-reset recria o MySQL de teste do zero (dados em memoria))
 	$(info - run        sobe a aplicacao local (gradle bootRun))
 	$(info - clean      limpa o build)
 	$(info )
@@ -50,14 +52,23 @@ help:
 	$(info - hooks      ativa os git hooks de .githooks)
 	@cd .
 
-build:
+# build, test e coverage rodam os testes de contexto, que usam o MySQL de teste.
+build: test-db
 	cd .. && $(GRADLEW) build
 
-test:
+test: test-db
 	cd .. && $(GRADLEW) test
 
-coverage:
+coverage: test-db
 	cd .. && $(BASH) .claude/skills/gen-tests/scripts/check-coverage.sh .
+
+# --wait só retorna quando o healthcheck do MySQL passar (aceitando conexões).
+test-db:
+	$(COMPOSE) up -d --wait mysql-test
+
+test-db-reset:
+	$(COMPOSE) rm -s -f mysql-test
+	$(COMPOSE) up -d --wait mysql-test
 
 run:
 	cd .. && $(GRADLEW) bootRun
@@ -73,8 +84,9 @@ up:
 dev: up
 	$(COMPOSE) logs -f algafood-api
 
+# --profile test inclui o mysql-test, que fica fora do down sem ele.
 down:
-	$(COMPOSE) down
+	$(COMPOSE) --profile test down
 
 restart:
 	$(COMPOSE) down

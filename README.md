@@ -39,7 +39,7 @@ observabilidade com **OpenTelemetry** e um padrão rígido de testes.
 | Banco de dados | MySQL 8.4 |
 | Migrations | Flyway |
 | Observabilidade | OpenTelemetry (OTLP) + Grafana LGTM |
-| Testes | JUnit 5, kotlin.test, MockK, H2, JaCoCo |
+| Testes | JUnit 5, kotlin.test, MockK, MySQL de teste (Docker), JaCoCo |
 
 ---
 
@@ -102,6 +102,8 @@ Rode de dentro de `dev/` (`make <alvo>`) ou da raiz (`make -C dev <alvo>`).
 | `make build` | Compila e roda os testes (`gradle build`) |
 | `make test` | Roda os testes |
 | `make coverage` | Testes + verificação de cobertura JaCoCo (padrão do time) |
+| `make test-db` | Sobe só o MySQL de teste (porta 3307), para rodar os testes pela IDE |
+| `make test-db-reset` | Recria o MySQL de teste do zero |
 | `make run` | Sobe a aplicação local (`gradle bootRun`) |
 | `make clean` | Limpa o build |
 | **Docker** | |
@@ -266,8 +268,12 @@ configuração (`clean-disabled: true`).
   select * from cozinha where id = UUID_TO_BIN('0193b5a2-7c1e-7d3f-9a4b-1c2d3e4f5a6b');
   ```
 
-- Na entidade JPA, o id leva `@JdbcTypeCode(SqlTypes.BINARY)` para o Hibernate
-  validar o mesmo tipo no MySQL e no H2 dos testes.
+- Na entidade JPA, o id leva `@JdbcTypeCode(SqlTypes.BINARY)`, que fixa o tipo
+  `binary(16)` de forma explícita, sem depender do padrão do dialeto.
+- Em carga de dados escrita em SQL (sem domínio para gerar o id), use
+  `uuid_to_bin(uuid())`: o MySQL não tem função nativa de UUID v7, e o v1 do
+  `UUID()` é único e lido normalmente pela aplicação. Não use o `swap_flag`
+  (`uuid_to_bin(uuid(), 1)`): ele reordena os bytes e o Hibernate leria outro UUID.
 
 ---
 
@@ -374,10 +380,16 @@ make coverage    # testes + verificação de cobertura
 - Asserções com `kotlin.test`.
 
 **Banco nos testes:** o teste que sobe o contexto da aplicação
-(`ApplicationTests`) usa o perfil `test`, com **H2 em memória no modo MySQL**
-(`src/test/resources/application-test.yaml`). As migrations do Flyway rodam
-nele e o Hibernate valida o schema — assim a suíte roda sem depender do
-container do MySQL.
+(`ApplicationTests`) usa o perfil `test` (`src/test/resources/application-test.yaml`),
+apontando para um **MySQL dedicado aos testes**: o serviço `mysql-test` do
+`dev/docker-compose.yaml` (porta 3307, banco `algafood_test`, dados em memória
+via tmpfs). As migrations do Flyway rodam nele e o Hibernate valida o schema,
+no mesmo MySQL da produção (o H2 não aceita o SQL específico do MySQL que as
+migrations usam).
+
+`make test`, `make coverage` e `make build` sobem esse container antes de rodar.
+Para rodar os testes pela IDE, suba-o uma vez com `make test-db`;
+`make test-db-reset` recria o banco do zero.
 
 ---
 
@@ -437,7 +449,6 @@ container do MySQL.
 | `spring-boot-starter-actuator-test` | `testImplementation` | Suporte a testes do actuator e das métricas. |
 | `spring-boot-starter-data-jpa-test` | `testImplementation` | Suporte a testes de persistência (`@DataJpaTest`, `TestEntityManager`). |
 | `spring-boot-starter-flyway-test` | `testImplementation` | Suporte ao Flyway nos testes, para as migrations rodarem no banco de teste. |
-| `h2` | `testRuntimeOnly` | Banco em memória dos testes que sobem o contexto. Roda em modo MySQL, para as migrations funcionarem sem o container. |
 | `junit-platform-launcher` | `testRuntimeOnly` | Necessário para o Gradle executar os testes na plataforma do JUnit 5. |
 
 ---

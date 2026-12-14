@@ -24,8 +24,8 @@ detalhe técnico de persistência/integração.
     campos por reflexão — não precisa de setter. `var` geraria setters que
     nenhum código chama, deixando a cobertura abaixo de 100%. O id é
     atribuído pelo domínio (UUID v7 em `binary(16)`, com
-    `@JdbcTypeCode(SqlTypes.BINARY)` para o H2 dos testes validar igual ao
-    MySQL), nunca gerado pelo banco. Anote a classe com
+    `@JdbcTypeCode(SqlTypes.BINARY)` para fixar o tipo explicitamente),
+    nunca gerado pelo banco. Anote a classe com
     `@Suppress("JpaEntityWithValAttributes")` e um comentário explicando o
     porquê — a IDE avisa que `val` não é imutável para o provedor JPA, o
     que aqui é o comportamento esperado.

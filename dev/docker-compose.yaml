@@ -54,6 +54,33 @@ services:
       retries: 20
       start_period: 20s
 
+  # MySQL só dos testes (perfil Spring "test"), separado do banco de dev: mesma
+  # imagem da produção, então as migrations rodam no teste exatamente como rodarão
+  # de verdade. Porta 3307 no host, usuário algafood/algafood, banco algafood_test.
+  # Os dados ficam em tmpfs (memória): mais rápido e zera quando o container é
+  # recriado (`make test-db-reset`). Fica no profile "test" do compose, então o
+  # `make up` não o sobe; o `make test`/`make coverage` sobe antes de rodar.
+  mysql-test:
+    image: mysql:8.4
+    container_name: algafood-mysql-test
+    profiles: ["test"]
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: algafood_test
+      MYSQL_USER: algafood
+      MYSQL_PASSWORD: algafood
+      TZ: UTC
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
   # Grafana + OTel Collector + Tempo (traces) + Prometheus (métricas) + Loki (logs)
   # num único container, já integrados. Grafana: http://localhost:3000 (sem login).
   lgtm:

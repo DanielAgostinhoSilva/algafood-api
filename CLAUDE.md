@@ -61,7 +61,12 @@ Preciso de **apoio didático**, não só de código pronto.
   com valores de parâmetros** — o SQL aparece com `?`, para não vazar dado
   sensível no Tempo.
 - **Testes:** cobertura de 100% de linha/instrução (90% branch), verificada por
-  `make coverage`. Testes de contexto usam o perfil `test` (H2 em modo MySQL).
+  `make coverage`. Testes de contexto usam o perfil `test`, apontando para um
+  **MySQL dedicado aos testes** (serviço `mysql-test` do compose, porta 3307,
+  dados em tmpfs) — **sem H2**: as migrations usam SQL do MySQL e rodam no teste
+  igual à produção.
+- **Carga de dados em migration SQL** (sem domínio para gerar o id): usar
+  `uuid_to_bin(uuid())` (v1 nativo; o MySQL não tem v7), sem o swap_flag.
 
 ## Ambiente de desenvolvimento
 

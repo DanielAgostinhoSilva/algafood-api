@@ -1,10 +1,12 @@
-# Perfil dos testes que sobem o contexto Spring: banco H2 em memória (modo MySQL),
-# para a suíte rodar sem depender do container do MySQL.
+# Perfil dos testes que sobem o contexto Spring: MySQL dedicado aos testes
+# (serviço mysql-test do dev/docker-compose.yaml, porta 3307), separado do banco
+# de dev. `make test`/`make coverage` sobem o container antes; pela IDE, rode
+# `make test-db` uma vez. As variáveis permitem apontar para outro MySQL (ex.: CI).
 spring:
   datasource:
-    url: jdbc:h2:mem:algafood;MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
-    username: sa
-    password:
+    url: jdbc:mysql://${DB_TEST_HOST:localhost}:${DB_TEST_PORT:3307}/${DB_TEST_NAME:algafood_test}?serverTimezone=UTC
+    username: ${DB_TEST_USERNAME:algafood}
+    password: ${DB_TEST_PASSWORD:algafood}
   jpa:
     hibernate:
       ddl-auto: validate # schema vem das migrations do Flyway, como no main

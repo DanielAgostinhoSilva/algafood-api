@@ -12,9 +12,9 @@ import java.util.UUID
  * Entidade de persistência da tabela `cozinha` (migration V001).
  *
  * O id é um UUID atribuído pela entidade de domínio (não é gerado pelo banco),
- * gravado em `binary(16)`. O `@JdbcTypeCode(BINARY)` fixa esse tipo em qualquer
- * banco — sem ele, no H2 dos testes o Hibernate esperaria o tipo nativo `uuid`
- * e o `ddl-auto: validate` falharia.
+ * gravado em `binary(16)`. O `@JdbcTypeCode(BINARY)` fixa esse tipo de forma
+ * explícita, sem depender do mapeamento padrão de `UUID` do dialeto, e o
+ * `ddl-auto: validate` confere com a coluna criada pelas migrations.
  *
  * Propriedades `val` de propósito: o nosso código não altera a entidade (ela é
  * montada pelo mapper a partir do domínio). O Hibernate grava os campos por
